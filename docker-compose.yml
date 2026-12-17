@@ -1,0 +1,30 @@
+services:
+  appshare:
+    build: .
+    container_name: appshare
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATA_DIR: /data
+    ports:
+      # Bound to loopback so only your host Caddy can reach it.
+      # If Caddy runs in Docker on a shared network, you can remove `ports` and uncomment `networks` below.
+      - "127.0.0.1:${HOST_PORT:-3000}:3000"
+    volumes:
+      # Local NVMe persistence (SQLite DB + .ipa / .apk binaries)
+      - ./data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # networks:
+    #   - caddy
+
+# networks:
+#   caddy:
+#     external: true

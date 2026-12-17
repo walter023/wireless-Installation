@@ -4,7 +4,7 @@ import {
   ANDROID_SVG,
   APPLE_SVG,
   escapeHtml,
-  formatDateEs,
+  formatDate,
   LOCK_SVG,
   renderLayout,
 } from './layout.js';
@@ -49,25 +49,25 @@ export function renderPasswordGatePage(opts: PasswordGateOptions): string {
     <section class="card auth-card">
       <div class="badge-row">
         <span class="pill pill--${opts.build.platform}">${platformIcon}<span>${platformLabel}</span></span>
-        <span class="pill pill--neutral">${LOCK_SVG}<span>Protegida</span></span>
+        <span class="pill pill--neutral">${LOCK_SVG}<span>Protected</span></span>
       </div>
 
-      <h1 class="section-title">Enlace protegido con contraseña</h1>
-      <p class="muted">Introduce la contraseña para ver los detalles e instalar esta aplicación.</p>
+      <h1 class="section-title">Password-protected link</h1>
+      <p class="muted">Enter the password to view build details and install this app.</p>
 
       <form method="POST" action="/b/${encodeURIComponent(opts.build.id)}" class="stack" autocomplete="off">
         <label class="field">
-          <span class="field__label">Contraseña</span>
-          <input name="password" type="password" required autofocus placeholder="Contraseña del enlace" class="input">
+          <span class="field__label">Password</span>
+          <input name="password" type="password" required autofocus placeholder="Build password" class="input">
         </label>
         ${opts.errorMessage ? `<p class="alert alert--error">${escapeHtml(opts.errorMessage)}</p>` : ''}
-        <button type="submit" class="btn btn--primary btn--full">Desbloquear compilación</button>
+        <button type="submit" class="btn btn--primary btn--full">Unlock build</button>
       </form>
     </section>
   </main>`;
 
   return renderLayout({
-    title: 'Compilación protegida',
+    title: 'Protected build',
     appTitle: opts.appTitle,
     body,
     noIndex: true,
@@ -98,16 +98,16 @@ export function renderInstallPage(opts: InstallPageOptions): string {
   const warnings: string[] = [];
   if (isIos && !opts.isHttps) {
     warnings.push(
-      'Esta página se está sirviendo por HTTP. iOS requiere HTTPS válido (como tu servidor detrás de Caddy) para instalar apps OTA.',
+      'This page is served over HTTP. iOS requires valid HTTPS (e.g. behind Caddy) for OTA installation.',
     );
   }
   if (isIos && build.provisioningType === 'App Store') {
     warnings.push(
-      'Este archivo .ipa está firmado para App Store. iOS solo permite instalación OTA directa para compilaciones Ad-Hoc, Development o Enterprise.',
+      'This .ipa is signed for the App Store. iOS only allows direct OTA installation for Ad-Hoc, Development, or Enterprise builds.',
     );
   }
   if (isIos && build.provisioningExpiresAt && new Date(build.provisioningExpiresAt) <= new Date()) {
-    warnings.push('El perfil de aprovisionamiento (mobileprovision) de este .ipa está expirado.');
+    warnings.push('The provisioning profile (mobileprovision) embedded in this .ipa has expired.');
   }
 
   const warningsHtml = warnings
@@ -115,32 +115,32 @@ export function renderInstallPage(opts: InstallPageOptions): string {
     .join('');
 
   const metaItems: Array<{ label: string; value: string; mono?: boolean; title?: string }> = [
-    { label: 'Identificador', value: build.bundleId, mono: true },
-    { label: 'Versión', value: versionText, mono: true },
-    { label: 'Tamaño', value: formatBytes(build.fileSize) },
+    { label: 'Identifier', value: build.bundleId, mono: true },
+    { label: 'Version', value: versionText, mono: true },
+    { label: 'Size', value: formatBytes(build.fileSize) },
     {
-      label: 'Descargas',
+      label: 'Downloads',
       value: build.maxDownloads ? `${build.downloadCount} / ${build.maxDownloads}` : String(build.downloadCount),
     },
   ];
 
   if (isIos) {
     if (build.minOsVersion) {
-      metaItems.push({ label: 'iOS mínimo', value: `iOS ${build.minOsVersion}+` });
+      metaItems.push({ label: 'Minimum iOS', value: `iOS ${build.minOsVersion}+` });
     }
     if (build.provisioningType) {
       const devicesSuffix =
         build.provisioningDevicesCount !== null ? ` (${build.provisioningDevicesCount} UDIDs)` : '';
       metaItems.push({
-        label: 'Aprovisionamiento',
+        label: 'Provisioning',
         value: `${build.provisioningType}${devicesSuffix}`,
       });
     }
     if (build.provisioningTeam) {
-      metaItems.push({ label: 'Equipo Apple', value: build.provisioningTeam });
+      metaItems.push({ label: 'Apple Team', value: build.provisioningTeam });
     }
     if (build.provisioningExpiresAt) {
-      metaItems.push({ label: 'Perfil vence', value: formatDateEs(build.provisioningExpiresAt) });
+      metaItems.push({ label: 'Profile expires', value: formatDate(build.provisioningExpiresAt) });
     }
   } else {
     if (build.minOsVersion) {
@@ -151,9 +151,9 @@ export function renderInstallPage(opts: InstallPageOptions): string {
     }
   }
 
-  metaItems.push({ label: 'Subida', value: formatDateEs(build.createdAt) });
+  metaItems.push({ label: 'Uploaded', value: formatDate(build.createdAt) });
   if (build.expiresAt) {
-    metaItems.push({ label: 'Expira', value: formatDateEs(build.expiresAt) });
+    metaItems.push({ label: 'Expires', value: formatDate(build.expiresAt) });
   }
   metaItems.push({
     label: 'SHA-256',
@@ -180,16 +180,16 @@ export function renderInstallPage(opts: InstallPageOptions): string {
         class="btn btn--primary btn--lg btn--full"
       >
         ${APPLE_SVG}
-        <span>Instalar en iPhone / iPad</span>
+        <span>Install on iPhone / iPad</span>
       </a>
       <p id="install-hint" class="install-hint muted">
-        Al pulsar <strong>Instalar</strong>, confirma el aviso del sistema y revisa tu pantalla de inicio.
+        Tap <strong>Install</strong>, confirm the system prompt, and check your Home Screen.
       </p>
       <div id="ios-safari-banner" class="alert alert--warn" hidden>
-        Para instalar en iOS debes abrir este enlace directamente en <strong>Safari</strong> (los navegadores integrados bloquean <code>itms-services://</code>).
+        To install on iOS, open this link directly in <strong>Safari</strong> (in-app browsers block <code>itms-services://</code>).
       </div>
       <div class="secondary-links">
-        <a href="${escapeHtml(opts.downloadUrl)}" class="text-link">Descargar archivo .ipa</a>
+        <a href="${escapeHtml(opts.downloadUrl)}" class="text-link">Download .ipa file</a>
       </div>`
     : `
       <a
@@ -198,16 +198,16 @@ export function renderInstallPage(opts: InstallPageOptions): string {
         class="btn btn--primary btn--lg btn--full"
       >
         ${ANDROID_SVG}
-        <span>Descargar e instalar APK</span>
+        <span>Download &amp; install APK</span>
       </a>
       <p id="install-hint" class="install-hint muted">
-        Abre el archivo <code>.apk</code> al finalizar la descarga. Si Android lo solicita, habilita la instalación de orígenes desconocidos.
+        Open the downloaded <code>.apk</code> file. If prompted by Android, allow installing apps from unknown sources.
       </p>`;
 
   const notesHtml = build.notes
     ? `
       <div class="notes-box">
-        <h2 class="notes-box__title">Notas de la versión</h2>
+        <h2 class="notes-box__title">Release notes</h2>
         <p class="notes-box__body">${escapeHtml(build.notes).replaceAll('\n', '<br>')}</p>
       </div>`
     : '';
@@ -223,7 +223,7 @@ export function renderInstallPage(opts: InstallPageOptions): string {
           <div class="badge-row">
             <span class="pill pill--${build.platform}">${escapeHtml(platformLabel)}</span>
             ${build.project ? `<span class="pill pill--neutral">${escapeHtml(build.project)}</span>` : ''}
-            ${build.passwordHash ? `<span class="pill pill--neutral">${LOCK_SVG}<span>Privado</span></span>` : ''}
+            ${build.passwordHash ? `<span class="pill pill--neutral">${LOCK_SVG}<span>Private</span></span>` : ''}
           </div>
           <h1 class="install-title">${escapeHtml(build.appName)}</h1>
           <p class="muted mono">${escapeHtml(versionText)} · ${escapeHtml(formatBytes(build.fileSize))}</p>
@@ -245,17 +245,17 @@ export function renderInstallPage(opts: InstallPageOptions): string {
       <div class="qr-section">
         <div class="qr-box">${opts.qrSvg}</div>
         <div class="qr-section__text">
-          <p class="qr-section__title">Instalar desde otro dispositivo</p>
-          <p class="muted small">Escanea este QR con la cámara de tu ${isIos ? 'iPhone o iPad' : 'dispositivo Android'}.</p>
+          <p class="qr-section__title">Install on another device</p>
+          <p class="muted small">Scan this QR code with your ${isIos ? 'iPhone or iPad' : 'Android device'} camera.</p>
           <button id="copy-share-btn" type="button" class="btn btn--secondary btn--sm" data-url="${escapeHtml(opts.shareUrl)}">
-            Copiar enlace
+            Copy link
           </button>
         </div>
       </div>
     </article>
 
     <footer class="install-footer muted small">
-      Distribuido con ${escapeHtml(opts.appTitle)}
+      Distributed with ${escapeHtml(opts.appTitle)}
     </footer>
   </main>`;
 
@@ -276,7 +276,7 @@ export function renderInstallPage(opts: InstallPageOptions): string {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(function () {
             var prev = copyBtn.textContent;
-            copyBtn.textContent = '¡Enlace copiado!';
+            copyBtn.textContent = 'Link copied!';
             setTimeout(function () { copyBtn.textContent = prev; }, 1800);
           });
         }

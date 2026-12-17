@@ -17,7 +17,7 @@
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
-    return new Intl.DateTimeFormat('es-ES', {
+    return new Intl.DateTimeFormat('en-US', {
       dateStyle: 'medium',
       timeStyle: 'short',
     }).format(d);
@@ -37,13 +37,13 @@
       await navigator.clipboard.writeText(text);
       if (btn) {
         const prev = btn.textContent;
-        btn.textContent = '¡Copiado!';
+        btn.textContent = 'Copied!';
         setTimeout(() => {
           btn.textContent = prev;
         }, 1600);
       }
     } catch {
-      window.prompt('Copia el enlace:', text);
+      window.prompt('Copy link:', text);
     }
   }
 
@@ -68,7 +68,7 @@
 
         if (!res.ok) {
           const data = await res.json().catch(() => ({}));
-          loginErr.textContent = data.error || 'Token inválido.';
+          loginErr.textContent = data.error || 'Invalid admin token.';
           loginErr.hidden = false;
           loginBtn.disabled = false;
           tokenInput.focus();
@@ -78,7 +78,7 @@
 
         window.location.reload();
       } catch {
-        loginErr.textContent = 'Error de red al conectar con el servidor.';
+        loginErr.textContent = 'Network error while connecting to the server.';
         loginErr.hidden = false;
         loginBtn.disabled = false;
       }
@@ -150,8 +150,8 @@
     if (!file) {
       selectedFile = null;
       dropzone.classList.remove('has-file');
-      dropzoneTitle.innerHTML = 'Arrastra tu archivo <code>.ipa</code> o <code>.apk</code> aquí';
-      dropzoneSub.textContent = 'o haz clic para seleccionarlo desde tu equipo';
+      dropzoneTitle.innerHTML = 'Drop your <code>.ipa</code> or <code>.apk</code> file here';
+      dropzoneSub.textContent = 'or click to browse from your computer';
       uploadSubmit.disabled = true;
       uploadReset.hidden = true;
       fileInput.value = '';
@@ -160,19 +160,19 @@
 
     const lower = file.name.toLowerCase();
     if (!lower.endsWith('.ipa') && !lower.endsWith('.apk')) {
-      showUploadError('Formato no soportado. Solo se permiten archivos .ipa (iOS) o .apk (Android).');
+      showUploadError('Unsupported format. Only .ipa (iOS) and .apk (Android) files are allowed.');
       return;
     }
 
     if (maxBytes > 0 && file.size > maxBytes) {
-      showUploadError(`El archivo (${formatBytes(file.size)}) supera el límite de ${formatBytes(maxBytes)}.`);
+      showUploadError(`File (${formatBytes(file.size)}) exceeds the ${formatBytes(maxBytes)} limit.`);
       return;
     }
 
     selectedFile = file;
     dropzone.classList.add('has-file');
     dropzoneTitle.textContent = file.name;
-    dropzoneSub.textContent = `${formatBytes(file.size)} · Listo para subir`;
+    dropzoneSub.textContent = `${formatBytes(file.size)} · Ready to upload`;
     uploadSubmit.disabled = false;
     uploadReset.hidden = false;
   }
@@ -231,7 +231,7 @@
       badges.push(`<span class="pill pill--neutral">${escapeHtml(build.provisioning.type)}</span>`);
     }
     if (build.passwordProtected) {
-      badges.push('<span class="pill pill--warn">Con contraseña</span>');
+      badges.push('<span class="pill pill--warn">Password protected</span>');
     }
 
     const version =
@@ -257,7 +257,7 @@
     uploadProgress.hidden = false;
     progressBar.style.width = '0%';
     progressPct.textContent = '0%';
-    progressLabel.textContent = 'Subiendo archivo…';
+    progressLabel.textContent = 'Uploading file…';
     uploadSubmit.disabled = true;
 
     const formData = new FormData();
@@ -280,9 +280,9 @@
       progressBar.style.width = `${pct}%`;
       progressPct.textContent = `${pct}%`;
       if (pct >= 100) {
-        progressLabel.textContent = 'Analizando manifiesto del paquete…';
+        progressLabel.textContent = 'Parsing app package metadata…';
       } else {
-        progressLabel.textContent = `Subiendo ${formatBytes(evt.loaded)} / ${formatBytes(evt.total)} (${formatBytes(speed)}/s)`;
+        progressLabel.textContent = `Uploading ${formatBytes(evt.loaded)} / ${formatBytes(evt.total)} (${formatBytes(speed)}/s)`;
       }
     });
 
@@ -301,7 +301,7 @@
       }
 
       if (xhr.status < 200 || xhr.status >= 300 || !payload.build) {
-        showUploadError(payload.error || `Error al subir (${xhr.status}).`);
+        showUploadError(payload.error || `Upload failed (${xhr.status}).`);
         uploadSubmit.disabled = false;
         return;
       }
@@ -316,7 +316,7 @@
 
     xhr.addEventListener('error', () => {
       uploadProgress.hidden = true;
-      showUploadError('La subida falló por un error de conexión.');
+      showUploadError('Upload failed due to a connection error.');
       uploadSubmit.disabled = false;
     });
 
@@ -352,7 +352,7 @@
   function syncProjectsDropdown(projects) {
     const current = filterProject.value;
     filterProject.innerHTML =
-      '<option value="">Todos los proyectos</option>' +
+      '<option value="">All projects</option>' +
       projects
         .map((p) => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`)
         .join('');
@@ -370,7 +370,7 @@
   function renderBuilds(builds) {
     if (!builds.length) {
       buildsListEl.innerHTML =
-        '<p class="empty-state">No hay compilaciones todavía. Sube tu primer archivo <code>.ipa</code> o <code>.apk</code> arriba.</p>';
+        '<p class="empty-state">No builds yet. Upload your first <code>.ipa</code> or <code>.apk</code> above.</p>';
       return;
     }
 
@@ -388,19 +388,19 @@
           badges.push(`<span class="pill pill--neutral">${escapeHtml(b.project)}</span>`);
         }
         if (b.passwordProtected) {
-          badges.push('<span class="pill pill--neutral">Privado</span>');
+          badges.push('<span class="pill pill--neutral">Private</span>');
         }
         if (b.expired) {
-          badges.push('<span class="pill pill--warn">Expirado</span>');
+          badges.push('<span class="pill pill--warn">Expired</span>');
         } else if (b.downloadLimitReached) {
-          badges.push('<span class="pill pill--warn">Límite alcanzado</span>');
+          badges.push('<span class="pill pill--warn">Limit reached</span>');
         }
 
         const subParts = [
           `<span class="mono">${escapeHtml(version)}</span>`,
           `<span class="mono">${escapeHtml(b.bundleId)}</span>`,
           `<span>${escapeHtml(formatBytes(b.fileSize))}</span>`,
-          `<span>${downloads} desc.</span>`,
+          `<span>${downloads} dl</span>`,
           `<span>${escapeHtml(formatDate(b.createdAt))}</span>`,
         ];
         if (b.provisioning?.type) {
@@ -420,9 +420,9 @@
               ${b.notes ? `<p class="build-row__notes">${escapeHtml(b.notes)}</p>` : ''}
             </div>
             <div class="build-row__actions">
-              <button type="button" class="btn btn--secondary btn--sm" data-action="copy" data-url="${escapeHtml(b.urls.share)}">Copiar</button>
-              <a class="btn btn--secondary btn--sm" href="${escapeHtml(b.urls.share)}" target="_blank" rel="noopener">Abrir</a>
-              <button type="button" class="btn btn--danger btn--sm" data-action="delete" data-id="${escapeHtml(b.id)}" data-name="${escapeHtml(b.appName)}">Eliminar</button>
+              <button type="button" class="btn btn--secondary btn--sm" data-action="copy" data-url="${escapeHtml(b.urls.share)}">Copy</button>
+              <a class="btn btn--secondary btn--sm" href="${escapeHtml(b.urls.share)}" target="_blank" rel="noopener">Open</a>
+              <button type="button" class="btn btn--danger btn--sm" data-action="delete" data-id="${escapeHtml(b.id)}" data-name="${escapeHtml(b.appName)}">Delete</button>
             </div>
           </div>`;
       })
@@ -446,7 +446,7 @@
       syncProjectsDropdown(data.projects || []);
       renderBuilds(data.builds || []);
     } catch {
-      buildsListEl.innerHTML = '<p class="empty-state">Error cargando compilaciones.</p>';
+      buildsListEl.innerHTML = '<p class="empty-state">Failed to load builds.</p>';
     }
   }
 
@@ -488,7 +488,7 @@
       const id = target.getAttribute('data-id');
       const name = target.getAttribute('data-name') || id;
       if (!id) return;
-      if (!window.confirm(`¿Eliminar "${name}" y borrar el archivo del servidor?`)) return;
+      if (!window.confirm(`Delete "${name}" and remove its binary from the server?`)) return;
 
       target.disabled = true;
       const res = await fetch(`/api/builds/${encodeURIComponent(id)}`, { method: 'DELETE' });
@@ -497,7 +497,7 @@
         void refreshStats();
       } else {
         target.disabled = false;
-        window.alert('No se pudo eliminar la compilación.');
+        window.alert('Could not delete the build.');
       }
     }
   });

@@ -1,19 +1,19 @@
-# Añade este bloque a tu Caddyfile global (cambia el subdominio por el tuyo).
-# iOS exige HTTPS con certificado válido para instalaciones OTA (itms-services://),
-# algo que Caddy gestiona automáticamente.
+# Add this site block to your global Caddyfile (replace with your own domain).
+# iOS requires HTTPS with a trusted certificate for OTA installation (itms-services://),
+# which Caddy provisions and renews automatically.
 
 apps.example.com {
-	# Ajusta el límite si subes .ipa / .apk más grandes que 600 MB
+	# Adjust max_size if you upload .ipa / .apk files larger than 600 MB
 	request_body {
 		max_size 600MB
 	}
 
-	# Si Caddy corre en el host Linux:
+	# If Caddy runs directly on the Linux host:
 	reverse_proxy 127.0.0.1:3000 {
 		flush_interval -1
 	}
 
-	# Si Caddy corre en Docker en la misma red que appshare, usa en su lugar:
+	# If Caddy runs inside Docker on a shared network with appshare, use this instead:
 	# reverse_proxy appshare:3000 {
 	# 	flush_interval -1
 	# }

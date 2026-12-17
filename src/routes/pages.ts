@@ -83,8 +83,8 @@ export async function registerPageRoutes(
           renderStatusPage({
             appTitle: config.appTitle,
             code: 404,
-            heading: 'Compilación no encontrada',
-            message: 'Este enlace no existe o la compilación fue eliminada.',
+            heading: 'Build not found',
+            message: 'This link does not exist or the build has been deleted.',
           }),
         );
       }
@@ -94,8 +94,8 @@ export async function registerPageRoutes(
           renderStatusPage({
             appTitle: config.appTitle,
             code: 410,
-            heading: 'Enlace expirado',
-            message: 'Esta compilación superó su fecha de expiración y ya no está disponible.',
+            heading: 'Link expired',
+            message: 'This build has passed its expiration date and is no longer available.',
           }),
         );
       }
@@ -105,8 +105,8 @@ export async function registerPageRoutes(
           renderStatusPage({
             appTitle: config.appTitle,
             code: 410,
-            heading: 'Límite de descargas alcanzado',
-            message: 'Esta compilación alcanzó el número máximo de instalaciones permitidas.',
+            heading: 'Download limit reached',
+            message: 'This build has reached the maximum number of allowed downloads.',
           }),
         );
       }
@@ -160,8 +160,8 @@ export async function registerPageRoutes(
           renderStatusPage({
             appTitle: config.appTitle,
             code: 404,
-            heading: 'Compilación no encontrada',
-            message: 'Este enlace no existe o la compilación fue eliminada.',
+            heading: 'Build not found',
+            message: 'This link does not exist or the build has been deleted.',
           }),
         );
       }
@@ -171,8 +171,8 @@ export async function registerPageRoutes(
           renderStatusPage({
             appTitle: config.appTitle,
             code: 410,
-            heading: 'Enlace expirado',
-            message: 'Esta compilación superó su fecha de expiración.',
+            heading: 'Link expired',
+            message: 'This build has passed its expiration date.',
           }),
         );
       }
@@ -182,8 +182,8 @@ export async function registerPageRoutes(
           renderStatusPage({
             appTitle: config.appTitle,
             code: 410,
-            heading: 'Límite de descargas alcanzado',
-            message: 'Esta compilación alcanzó el límite máximo de instalaciones.',
+            heading: 'Download limit reached',
+            message: 'This build has reached its maximum download limit.',
           }),
         );
       }
@@ -198,7 +198,7 @@ export async function registerPageRoutes(
           renderPasswordGatePage({
             appTitle: config.appTitle,
             build,
-            errorMessage: 'Contraseña incorrecta. Inténtalo nuevamente.',
+            errorMessage: 'Incorrect password. Please try again.',
           }),
         );
       }

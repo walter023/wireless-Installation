@@ -1,84 +1,84 @@
-# AppShare — Distribuidor OTA minimalista (iOS & Android)
+# AppShare — Minimalist Wireless OTA App Distributor (iOS & Android)
 
-Servidor minimalista estilo Diawi hecho en **TypeScript + Node.js 24** para subir y compartir compilaciones **iOS / iPadOS (`.ipa`)** y **Android (`.apk`)** directamente desde tu propio VPS detrás de **Caddy**.
+A lightweight, self-hosted Diawi-style server written in **TypeScript + Node.js 24** to upload and share **iOS / iPadOS (`.ipa`)** and **Android (`.apk`)** builds directly from your own Linux VPS behind **Caddy**.
 
-## Características
+## Features
 
-- **Instalación OTA real en iPhone / iPad:** parsea `Info.plist` (binario `bplist00` o XML) y `embedded.mobileprovision` desde disco sin cargar el `.ipa` en RAM, genera dinámicamente `manifest.plist` y enlace `itms-services://`, y soporta peticiones `HEAD` y `Range` (`206 Partial Content`) que utiliza iOS (`itunesstored`).
-- **Distribución directa de Android:** parsea `AndroidManifest.xml` (binario AXML) y `resources.arsc` para extraer nombre, package, versión, build, `minSdkVersion` y `targetSdkVersion`.
-- **Almacenamiento minimalista en NVMe:** SQLite nativo de Node (`node:sqlite`, cero compilaciones nativas) + binarios en disco local + limpieza automática de builds expirados y archivos temporales huérfanos.
-- **Seguridad práctica:**
-  - Subida y gestión protegidas por `ADMIN_TOKEN` (cookie `HttpOnly` en la web o header `Authorization: Bearer <token>` para CI/CD).
-  - Enlaces públicos de 12 caracteres no indexados (`noindex, nofollow`).
-  - Contraseña opcional por build (hash `scrypt` + tokens HMAC temporales para que iOS `itunesstored` pueda instalar builds con contraseña sin cookies de Safari).
-  - Expiración configurable y límite opcional de descargas.
-- **UI todo en uno:** drag & drop con barra de progreso y velocidad de subida, código QR SVG instantáneo, filtros por plataforma/proyecto/búsqueda y página de instalación mobile-first.
+- **Native iOS / iPadOS OTA installation:** streams `.ipa` files directly to disk, parses `Info.plist` (binary `bplist00` or XML) and `embedded.mobileprovision` without loading the binary into RAM, dynamically generates `manifest.plist` and `itms-services://` links, and supports `HEAD` + HTTP `Range` (`206 Partial Content`) required by iOS (`itunesstored`).
+- **Direct Android distribution:** parses binary `AndroidManifest.xml` (AXML) and resolves `@string/app_name` references from `resources.arsc`, extracting app name, package name, `versionName`, `versionCode`, `minSdkVersion`, and `targetSdkVersion`.
+- **Zero-bloat NVMe storage:** uses Node's built-in `node:sqlite` (WAL mode, zero native compilation) + local disk binaries + scheduled automatic cleanup of expired builds and orphan temp files.
+- **Practical security:**
+  - Uploads and management protected by `ADMIN_TOKEN` (`HttpOnly` cookie in the web UI or `Authorization: Bearer <token>` header for CI/CD).
+  - Unindexed, unguessable 12-character share links (`X-Robots-Tag: noindex, nofollow`).
+  - Optional per-build password protection (`scrypt` salted hash + short-lived build-scoped HMAC tokens so iOS `itunesstored` can install password-protected builds without Safari cookies).
+  - Configurable expiration and optional max download limits.
+- **All-in-one minimalist UI:** drag-and-drop uploader with live progress and transfer speed, instant SVG QR codes, platform/project/search filters, and a mobile-first install page.
 
 ---
 
-## Desarrollo local
+## Local Development
 
-Requisitos: **Node.js >= 22.13** (recomendado **Node 24 LTS**).
+Requirements: **Node.js >= 22.13** (**Node 24 LTS** recommended).
 
 ```bash
 cp .env.example .env
-# Edita .env y define ADMIN_TOKEN (y PUBLIC_URL si aplica)
+# Edit .env and set a strong ADMIN_TOKEN (e.g. `openssl rand -hex 32`)
 npm install
 npm run dev
 ```
 
-Abre http://localhost:3000 e inicia sesión con tu `ADMIN_TOKEN`.
+Open http://localhost:3000 and sign in with your `ADMIN_TOKEN`.
 
-### Comandos útiles
+### Scripts
 
 ```bash
-npm run typecheck   # Verifica tipos con TypeScript
-npm test            # Ejecuta la suite de pruebas (parsers, seguridad, API y flujo OTA)
-npm run build       # Compila a dist/
-npm start           # Ejecuta dist/index.js
+npm run typecheck   # Type-check with TypeScript
+npm test            # Run test suite (parsers, security, API, and OTA flows)
+npm run build       # Compile TypeScript to dist/
+npm start           # Run compiled dist/index.js
 ```
 
 ---
 
-## Despliegue en tu VPS (Docker + Caddy global)
+## VPS Deployment (Docker + Global Caddy)
 
-1. Copia el proyecto a tu VPS y crea tu `.env`:
+1. Clone the repository on your VPS and create `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-Genera un token seguro y actualiza `.env`:
+Generate a strong random token:
 
 ```bash
 openssl rand -hex 32
 ```
 
-Ejemplo de `.env` en producción:
+Example production `.env`:
 
 ```env
 PUBLIC_URL=https://apps.example.com
-ADMIN_TOKEN=<tu-token-generado>
+ADMIN_TOKEN=<your-generated-token>
 MAX_FILE_SIZE_MB=512
 DEFAULT_EXPIRY_DAYS=30
 APP_TITLE=AppShare
 ```
 
-2. Levanta el contenedor:
+2. Start the container:
 
 ```bash
 docker compose up -d --build
 ```
 
-3. Añade el bloque de [Caddyfile.example](Caddyfile.example) a tu Caddy global y recarga Caddy:
+3. Add the block from [Caddyfile.example](Caddyfile.example) to your global Caddyfile and reload Caddy:
 
 ```bash
 sudo systemctl reload caddy
 ```
 
-*(Si tu Caddy corre dentro de Docker en una red compartida como `caddy`, descomenta `networks` en `docker-compose.yml` y apunta `reverse_proxy appshare:3000` en tu Caddyfile).*
+*(If Caddy runs inside Docker on a shared network such as `caddy`, uncomment the `networks` section in `docker-compose.yml` and point Caddy to `reverse_proxy appshare:3000`.)*
 
-4. Verifica el estado:
+4. Verify health:
 
 ```bash
 curl https://apps.example.com/api/health
@@ -86,24 +86,24 @@ curl https://apps.example.com/api/health
 
 ---
 
-## Subida desde CI/CD o terminal
+## CI/CD & CLI Uploads
 
 ```bash
 curl -X POST "https://apps.example.com/api/builds" \
   -H "Authorization: Bearer $ADMIN_TOKEN" \
-  -F "file=@./MiApp.ipa" \
-  -F "project=mi-app" \
-  -F "notes=Versión QA con fix de login" \
+  -F "file=@./MyApp.ipa" \
+  -F "project=my-app" \
+  -F "notes=QA build with login fix" \
   -F "expiresInDays=14" \
-  -F "password=opcional"
+  -F "password=optional"
 ```
 
-Respuesta (`201 Created`): devuelve los metadatos extraídos y las URLs (`urls.share`, `urls.qr`, `urls.manifest`, `urls.itmsServices`, `urls.download`).
+Returns `201 Created` with parsed metadata and shareable URLs (`urls.share`, `urls.qr`, `urls.manifest`, `urls.itmsServices`, `urls.download`).
 
 ---
 
-## Notas importantes para iOS OTA
+## iOS OTA Requirements
 
-- **HTTPS obligatorio:** Apple exige HTTPS con certificado válido (Caddy lo resuelve automáticamente).
-- **Tipo de firma:** el `.ipa` debe estar firmado como **Ad-Hoc** (con el UDID del iPhone/iPad incluido en el provisioning profile), **Development** o **Enterprise**. Los `.ipa` firmados para **App Store** no pueden instalarse por OTA.
-- **Navegador en iOS:** el botón `Instalar en iPhone / iPad` debe abrirse en **Safari** (la página detecta y avisa si se abre desde WhatsApp/Instagram/Chrome en iOS).
+- **Valid HTTPS is mandatory:** Apple requires a trusted TLS certificate on both the `manifest.plist` and `.ipa` URLs (handled automatically by Caddy).
+- **Signing profile:** `.ipa` builds must be signed as **Ad-Hoc** (with target device UDIDs included), **Development**, or **Enterprise**. App Store-signed `.ipa` archives cannot be installed directly over the air.
+- **Browser on iOS:** the **Install on iPhone / iPad** link must be opened in **Safari** (the install page automatically detects and warns users if opened in an in-app browser).

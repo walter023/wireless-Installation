@@ -82,7 +82,7 @@ describe('App package parsers (.ipa & .apk)', () => {
     await fs.writeFile(
       apkPath,
       buildFakeApkBuffer({
-        appName: 'Mi App Resuelta',
+        appName: 'Resolved Demo App',
         packageName: 'com.example.arsc',
         versionName: '2.5.1',
         versionCode: 99,
@@ -92,7 +92,7 @@ describe('App package parsers (.ipa & .apk)', () => {
 
     const meta = await parseAppPackage(apkPath, 'release.apk');
     assert.equal(meta.platform, 'android');
-    assert.equal(meta.appName, 'Mi App Resuelta');
+    assert.equal(meta.appName, 'Resolved Demo App');
     assert.equal(meta.bundleId, 'com.example.arsc');
     assert.equal(meta.version, '2.5.1');
     assert.equal(meta.buildNumber, '99');

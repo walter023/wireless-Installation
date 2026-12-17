@@ -83,7 +83,7 @@ describe('HTTP API & OTA distribution end-to-end', () => {
 
     const loginPage = await ctx.app.inject({ method: 'GET', url: '/' });
     assert.equal(loginPage.statusCode, 200);
-    assert.match(loginPage.body, /Token de administrador/);
+    assert.match(loginPage.body, /Admin token/);
   });
 
   it('authenticates admin via cookie login and rejects bad tokens', async () => {
@@ -110,7 +110,7 @@ describe('HTTP API & OTA distribution end-to-end', () => {
       headers: { cookie: cookieHeader },
     });
     assert.equal(dashboard.statusCode, 200);
-    assert.match(dashboard.body, /Subir compilación/);
+    assert.match(dashboard.body, /Upload build/);
   });
 
   it('uploads an .ipa, generates manifest.plist, QR, and handles HEAD + Range OTA downloads', async () => {
@@ -233,7 +233,7 @@ describe('HTTP API & OTA distribution end-to-end', () => {
     // Locked page does not leak private notes
     const lockedPage = await ctx.app.inject({ method: 'GET', url: `/b/${build.id}` });
     assert.equal(lockedPage.statusCode, 200);
-    assert.match(lockedPage.body, /Enlace protegido con contraseña/);
+    assert.match(lockedPage.body, /Password-protected link/);
     assert.doesNotMatch(lockedPage.body, /CONFIDENTIAL_NOTE_ONLY_AFTER_UNLOCK/);
 
     // Direct manifest/download without token is forbidden
